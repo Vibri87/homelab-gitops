@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: linuxgeek-web:v1
+          image: linuxgeek-web:v2
           imagePullPolicy: IfNotPresent   # image je zatim importovany primo do k3s
           ports:
             - containerPort: 8080
