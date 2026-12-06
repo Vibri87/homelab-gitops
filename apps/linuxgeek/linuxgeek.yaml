@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: linuxgeek
+  namespace: default
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: linuxgeek }
+  template:
+    metadata:
+      labels: { app: linuxgeek }
+    spec:
+      containers:
+        - name: web
+          image: linuxgeek-web:v1
+          imagePullPolicy: IfNotPresent   # image je zatim importovany primo do k3s
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /, port: 8080 }
+          livenessProbe:
+            httpGet: { path: /, port: 8080 }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: linuxgeek
+  namespace: default
+spec:
+  selector: { app: linuxgeek }
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: linuxgeek
+  namespace: default
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: k8s.linuxgeek.cz
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: linuxgeek
+                port: { number: 80 }
