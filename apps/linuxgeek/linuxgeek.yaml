@@ -44,6 +44,24 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
+    - host: linuxgeek.cz
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: linuxgeek
+                port: { number: 80 }
+    - host: www.linuxgeek.cz
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: linuxgeek
+                port: { number: 80 }
     - host: k8s.linuxgeek.cz
       http:
         paths:
